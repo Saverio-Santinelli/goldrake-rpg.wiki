@@ -29,7 +29,7 @@ Le regole sono illustrate nella guida **Come si gioca**, disponibile dal menu pr
 | Aspetto | Scelta adottata |
 | --- | --- |
 | Linguaggio | Java 25 |
-| Organizzazione | Sottopackage `model`, `view` e `persistence` |
+| Organizzazione | Sottopackage `model`, `controller`, `view` e `persistence` |
 | Interfaccia grafica | Swing |
 | Compilazione e avvio | Gradle Wrapper |
 | Dati e salvataggi | XML |

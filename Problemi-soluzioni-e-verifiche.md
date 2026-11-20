@@ -23,6 +23,11 @@ Il repository non contiene una suite di test JUnit. La verifica temporanea è st
 
 La versione corrente offre una campagna locale di tre duelli e un singolo slot di salvataggio. Il finale completato viene mantenuto nella sessione aperta. Una versione futura potrebbe aggiungere più slot, la registrazione della campagna completata e una selezione libera delle arene.
 
+
+## Verifiche del refactoring dei controller
+
+Il task Gradle `test` esegue test JUnit ripetibili su motore, sessione e controller, incluse le dipendenze alternative di `Personaggio`, `Mossa`, `ArchivioPartita` e `VistaGioco`. I test non usano il salvataggio personale del giocatore.
+
 ---
 
 [Torna alla pagina iniziale](Home) · [Repository del progetto](https://github.com/Saverio-Santinelli/goldrake-rpg)

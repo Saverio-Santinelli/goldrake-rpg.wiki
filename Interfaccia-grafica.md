@@ -22,7 +22,7 @@ La vittoria sulla Luna apre la schermata **La Terra è salva**. **Statistiche de
 
 ## Organizzazione tecnica
 
-L’interfaccia usa Swing. `CardLayout` alterna le schermate nella stessa finestra e `SwingUtilities.invokeLater` crea la finestra sul thread degli eventi. `PulsanteArcade` disegna i pulsanti con lo stile del gioco. `Arena` gestisce sfondi e sprite.
+L’interfaccia usa Swing. `GoldrakeMain` è il punto di avvio; `DuelloGrafico`, nel package `controller`, riceve i comandi tramite `AzioniGioco` e aggiorna la vista tramite `VistaGioco`. `FinestraGioco` implementa tale vista e `PannelloDuello` compone `StatoDuello`, `ComandiDuello`, `CronacaDuello` e `Arena`. `SceltaTecnica` presenta la ricompensa e `SessionePartita` gestisce partita corrente e progressi non salvati. `CardLayout` alterna le schermate nella stessa finestra e `SwingUtilities.invokeLater` crea la finestra sul thread degli eventi. `PulsanteArcade` disegna i pulsanti con lo stile del gioco. `Arena` gestisce sfondi e sprite.
 
 Un salvataggio o un caricamento riuscito azzera lo stato dei progressi da salvare. Prima di uscire o sostituire una partita modificata, una finestra chiede conferma. Un errore di lettura del salvataggio viene mostrato conservando il duello già aperto.
 

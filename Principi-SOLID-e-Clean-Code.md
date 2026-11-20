@@ -2,35 +2,35 @@
 
 ## Responsabilità singola
 
-`Combattente` conserva lo stato e i suoi limiti, `Combattimento` gestisce i turni e `DuelloGoldrake` coordina le regole specifiche della campagna. `CatalogoPersonaggi` legge il catalogo e `SalvataggioPartita` gestisce i file della partita. I componenti Swing presentano le schermate. `DuelloGrafico` collega i comandi dell’utente al modello e coordina la navigazione.
+`DuelloGrafico` coordina i comandi senza costruire componenti Swing o leggere file. `SessionePartita` conserva lo stato della sessione e delega la persistenza. `FinestraGioco` presenta le schermate; stato, comandi, cronaca e scelta della tecnica hanno componenti dedicati. Nel modello `Combattente` tutela i propri invarianti, `Combattimento` alterna i turni e `DuelloGoldrake` applica le regole della campagna.
 
 ## Apertura alle estensioni
 
-I valori dei boss e delle loro mosse si modificano in `personaggi.xml`. Questo permette di bilanciare gli avversari usando i dati del catalogo. Aggiungere una tappa o una tecnica premio richiede anche di aggiornare gli enum e i punti del codice che gestiscono la progressione. La pagina sulle estensioni indica gli interventi necessari.
+`Combattimento` usa i contratti `Personaggio` e `Mossa`, quindi può ricevere nuove implementazioni senza cambiare la gestione dei turni. Le mosse a danno fisso restano istanze di `Attacco`, evitando una classe per ogni nome. I dati dei boss si modificano nel catalogo XML. Una nuova tappa richiede comunque l'aggiornamento dell'enum e della progressione: l'estendibilità non elimina ogni modifica al codice.
 
-## Sostituibilità ed ereditarietà
+## Sostituibilità
 
-I componenti grafici derivano dalle classi Swing, per esempio `JPanel` e `JButton`. Le ridefinizioni di `paintComponent` mantengono il comportamento di base tramite `super.paintComponent` e aggiungono il disegno specifico del gioco. Nel dominio le regole collaborano principalmente per composizione di oggetti.
+Le implementazioni devono rispettare i vincoli delle interfacce, per esempio non cambiare lo stato quando un attacco è rifiutato per energia insufficiente. I test esercitano il motore anche con un personaggio e una mossa alternativi. `ArchivioPartita` e `VistaGioco` permettono di sostituire file e finestra con implementazioni di prova nei test del controller.
 
 ## Interfacce mirate
 
-Le schermate ricevono callback `Runnable` per azioni come tornare al menu e `Consumer<String>` per mostrare messaggi. Queste interfacce espongono il compito richiesto dal componente. I dati dei risultati passano attraverso record come `EsitoTurno` e `StatisticheDuello`.
+- `Personaggio`: stato e operazioni del partecipante.
+- `Mossa`: descrizione ed esecuzione di un attacco.
+- `ArchivioPartita`: salvataggio e caricamento.
+- `AzioniGioco`: richieste dell'utente al controller.
+- `VistaGioco`: operazioni di presentazione richieste dal controller.
 
-## Dipendenze del modello
+Callback `Runnable` e `Consumer<TecnicaPremio>` collegano la navigazione locale e la selezione della ricompensa. Le interfacce vengono usate come tipi delle dipendenze: non sono semplici dichiarazioni inutilizzate.
 
-`DuelloGoldrake` riceve `ConfigurazioneDuelli` nel costruttore. Il modello usa dati Java e funziona indipendentemente da Swing e dal parser XML. Il punto di avvio dell’interfaccia collega il catalogo, il modello e l’archivio. Un futuro archivio remoto potrebbe introdurre un’interfaccia dedicata alle operazioni di salvataggio e caricamento.
+## Inversione delle dipendenze
 
-## Pulizia e leggibilità
+Il costruttore di `DuelloGrafico` riceve una sessione e una `VistaGioco`. Il costruttore di `SessionePartita` riceve `ConfigurazioneDuelli` e `ArchivioPartita`. Le implementazioni reali vengono collegate durante l'avvio; i test possono fornirne altre senza aprire finestre o scrivere nella cartella personale. Il modello continua a non conoscere Swing né il formato XML.
 
-- Nomi coerenti con il dominio, come `Combattente`, `Attacco` e `Tappa`.
-- Campi privati e metodi che applicano i limiti di punti vita ed energia.
-- Controlli iniziali sui parametri e ritorni anticipati quando un’azione non può essere eseguita.
-- Metodi privati per separare la risposta del boss, il caricamento e l’aggiornamento della vista.
-- Record per rappresentare configurazione e risultati.
-- `EnumMap` per associare dati alle tappe e copie delle mappe per esporre i risultati.
-- Documentazione delle responsabilità e dei vincoli dei costruttori principali.
+## Pulizia e verifiche
 
-Le operazioni di un turno usano calcoli sui valori dei due combattenti. Il salvataggio scorre le poche tappe della campagna. I dati iniziali e le immagini vengono caricati all’avvio.
+I nomi seguono il dominio e le classi espongono operazioni coerenti con il proprio compito. I controlli iniziali e i ritorni anticipati evitano annidamenti inutili. I record raccolgono configurazione, risultati e statistiche. La cronaca e i componenti del duello hanno classi dedicate anziché essere campi di un unico controller.
+
+`./gradlew test` verifica campagne con entrambe le ricompense, avanzamento e sconfitta, salvataggi e vecchio formato Properties, errori di archiviazione, conferme per abbandonare i progressi e apertura del finale. Le classi di prova implementano gli stessi contratti usati nell'applicazione.
 
 [Consulta gli esempi di estensione](Estendibilita-e-miglioramenti-futuri)
 
